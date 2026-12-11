@@ -1,21 +1,81 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
 
 namespace PortalMaps
 {
-    public interface IPortal { };
-    class Portal: IPortal
+    public class World
+    {
+        private PortalCollection _portals = new();
+        private  List<City> _citys = new();
+        public PortalCollection Portals { get => _portals; }
+        public IReadOnlyList<City> Citys { get => _citys; }
+
+    }
+    public class PortalCollection : Collection<Portal>
+    {
+        public void CreatePortal(string name, City city)
+        {
+            var portal = new Portal(name);
+            city.AttachPortal(portal);
+            Add(portal);
+        }
+        protected override void InsertItem(int index, Portal item)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+
+            if (Contains(item)) throw new ArgumentException("Portal alredy exist");
+
+            base.InsertItem(index, item);
+        }
+    }
+    public class Portal
     {
         private string _name = "";
-        public required string Name { get => _name; set => _name = string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("InvalidName") : value; }
+        private City _city = null!;
+        private Dictionary<Portal, int> _connections = new();
+        public Portal(string name)
+        {
+            Name = name;
+        }
+        public string Name { get => _name; set => _name = string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("InvalidName") : value; }
+        public City City { get => _city; set => _city = value ?? throw new ArgumentNullException(); }
+        public IReadOnlyDictionary<Portal, int> Connections { get => _connections; }
+        public void Detach()
+        {
+            if (City is not null) City.DetachPortal(this);
+        }
+        public void AddConnection(Portal portal, int cost)
+        {
+            ArgumentNullException.ThrowIfNull(portal);
+            ArgumentNullException.ThrowIfNull(cost);
+
+            if (cost < 0) throw new ArgumentException("Invalid cost");
+
+            _connections.Add(portal, cost);
+        }
     }
 
-    class Sity
+    public class City
     {
         private string _name = "";
-        private List<Portal> _portals = new List<IPortal>;
-        public required string Name { get => _name; set => _name = string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("InvalidName") : value; }
-        public List<Portal>? Portals { get => _portals; private set => _portals.Add(value); }
+        private List<Portal> _portals = new();
+        public City(string name)
+        {
+            Name = name;
+        }
+        public string Name { get => _name; set => _name = string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("InvalidName") : value; }
+        public IReadOnlyList<Portal> Portals { get => _portals; }
+        public void AttachPortal(Portal portal)
+        {
+            ArgumentNullException.ThrowIfNull(portal);
+            if (portal.City is not null) throw new ArgumentException("This portal is alredy in another city");
+
+            _portals.Add(portal);
+        }
+        public void DetachPortal(Portal portal)
+        {
+            _portals.Remove(portal);
+        }
     }
 }

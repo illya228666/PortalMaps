@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.4.33205.214
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PortalMaps", "PortalMaps\PortalMaps.csproj", "{B5006AAF-A2FD-4383-A8E7-0C354F169C5B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B5006AAF-A2FD-4383-A8E7-0C354F169C5B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B5006AAF-A2FD-4383-A8E7-0C354F169C5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B5006AAF-A2FD-4383-A8E7-0C354F169C5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B5006AAF-A2FD-4383-A8E7-0C354F169C5B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {41FB472D-D319-48E6-9B27-0A706CFF1C70}
+	EndGlobalSection
+EndGlobal

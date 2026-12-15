@@ -105,6 +105,8 @@ namespace PortalMaps
                         cost: state.cost + connection.Value
                     );
 
+                    if (nextState.cost < 0) throw new OverflowException("Cost overflow"); 
+
                     nextState.trace.Add(connection.Key);
 
                     // Исследуем маршрут

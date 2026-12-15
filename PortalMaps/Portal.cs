@@ -74,35 +74,48 @@ namespace PortalMaps
             if (!_connections.ContainsKey(portal)) throw new ArgumentException("This portal is not connected");
             return _connections[portal];
         }
-        public (List<Portal> trace, int cost) GetWayTo(City endPoint) => GetWayTo((new List<Portal>(), 0), endPoint);
-        public (List<Portal> trace, int cost) GetWayTo((List<Portal> trace, int cost) state, City endPoint)
+        public (List<Portal> trace, int cost)? GetWayTo(City endPoint)
         {
-            if (endPoint is null) throw new ArgumentNullException();
-            if (this.City == endPoint) throw new ArgumentException("End point is the same as start point");
+            ArgumentNullException.ThrowIfNull(endPoint);
 
-            //if (_connections.Any(p => p.Key.City == endPoint))
-            //{
-            //    var finishPortal = _connections.First(p => p.Key.City == endPoint).Key; 
-            //    state.trace.Add(finishPortal); 
-            //    state.cost += _connections[finishPortal];
-            //}
-            //else
-            //{
-                foreach (var connection in _connections)
+            return GetWayTo((new List<Portal> { this }, 0), endPoint);
+        }
+        private (List<Portal> trace, int cost)? GetWayTo(
+            (List<Portal> trace, int cost) state,
+            City endPoint)
+        {
+            // Достигли нужного города
+            if (City == endPoint)
+                return state;
+
+            (List<Portal> trace, int cost)? best = null;
+
+            foreach (var connection in _connections)
+            {
+                // Защита от циклических маршрутов
+                if (state.trace.Contains(connection.Key))
+                    continue;
+
+                // Создаём независимое состояние ветви
+                var nextState = (
+                    trace: new List<Portal>(state.trace),
+                    cost: state.cost + connection.Value
+                );
+
+                nextState.trace.Add(connection.Key);
+
+                // Исследуем маршрут
+                var result = connection.Key.GetWayTo(nextState, endPoint);
+
+                // Сравниваем с лучшим найденным маршрутом
+                if (result is not null &&
+                    (best is null || result.Value.cost < best.Value.cost))
                 {
-                    state.trace.Add(connection.Key);
-                    state.cost += connection.Value;
-                    //var tmpState = connection.Key.GetWayTo(state, endPoint);
-                    if (connection.Key.City == endPoint) if (state.cost == 0 || tmpState.cost < state.cost) state = tmpState;
-                    else
-                    {
-                        int index = tmpState.trace.IndexOf(connection.Key);
-                        if (index >= 0) tmpState.trace.RemoveRange(index, tmpState.trace.Count - index);
-                    }
+                    best = result;
                 }
-            //}
+            }
 
-            return state;
+            return best;
         }
     }
 

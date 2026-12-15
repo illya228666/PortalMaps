@@ -12,5 +12,5 @@ Taliyah.Portals[0].AddConnection(Eldoria.Portals[0], 4);
 Taliyah.Portals[0].AddConnection(Morwen.Portals[0], 6);
 Morwen.Portals[0].AddConnection(Eldoria.Portals[0], 2);
 
-Debug.Print($"Arken to Eldoria cost: {Arken.Portals[0].GetWayTo(Eldoria).cost}");
+Debug.Print($"Arken to Eldoria cost: {Arken.Portals[0].GetWayTo(Eldoria).Value.cost}");
 

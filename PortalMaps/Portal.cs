@@ -34,48 +34,75 @@ namespace PortalMaps
         private string _name = "";
         private City _city = null!;
         private Dictionary<Portal, int> _connections = new();
-        public Portal(string name)
+        public Portal(string name, City city)
         {
             Name = name;
+            AttachToCity(city);
+        }
+        public override string ToString()
+        {
+            return _name;
         }
         public string Name { get => _name; set => _name = string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("InvalidName") : value; }
         public City City { get => _city; set => _city = value ?? throw new ArgumentNullException(); }
         public IReadOnlyDictionary<Portal, int> Connections { get => _connections; }
-        public void Detach()
+        void AttachToCity(City city)
+        {
+            ArgumentNullException.ThrowIfNull(city);
+            if (City is not null) throw new ArgumentException("This portal is alredy in another city");
+            city.AttachPortal(this);
+            City = city;
+        }
+        public void DetachFromCity()
         {
             if (City is not null) City.DetachPortal(this);
         }
+
         public void AddConnection(Portal portal, int cost)
         {
             ArgumentNullException.ThrowIfNull(portal);
             ArgumentNullException.ThrowIfNull(cost);
 
             if (cost < 0) throw new ArgumentException("Invalid cost");
+            if (_connections.ContainsKey(portal)) throw new ArgumentException("Connection already exists");
 
             _connections.TryAdd(portal, cost);
         }
-        public List<Portal> WayTo(Portal endPoint) => WayTo(new List<Portal>(), endPoint);
-        public List<Portal> WayTo(List<Portal> trace, Portal endPoint)
+        public int GetCostTo(Portal portal)
+        {
+            ArgumentNullException.ThrowIfNull(portal);
+            if (!_connections.ContainsKey(portal)) throw new ArgumentException("This portal is not connected");
+            return _connections[portal];
+        }
+        public (List<Portal> trace, int cost) GetWayTo(City endPoint) => GetWayTo((new List<Portal>(), 0), endPoint);
+        public (List<Portal> trace, int cost) GetWayTo((List<Portal> trace, int cost) state, City endPoint)
         {
             if (endPoint is null) throw new ArgumentNullException();
-            if (endPoint == this) throw new ArgumentException("End point is the same as start point");
+            if (this.City == endPoint) throw new ArgumentException("End point is the same as start point");
 
-            if (_connections.ContainsKey(endPoint)) trace.Add(endPoint);
-            else
-            {
+            //if (_connections.Any(p => p.Key.City == endPoint))
+            //{
+            //    var finishPortal = _connections.First(p => p.Key.City == endPoint).Key; 
+            //    state.trace.Add(finishPortal); 
+            //    state.cost += _connections[finishPortal];
+            //}
+            //else
+            //{
                 foreach (var connection in _connections)
                 {
-                    connection.Key.WayTo(trace, endPoint);
-                    if (trace.Last() == endPoint) break;
+                    state.trace.Add(connection.Key);
+                    state.cost += connection.Value;
+                    //var tmpState = connection.Key.GetWayTo(state, endPoint);
+                    if (connection.Key.City == endPoint) if (state.cost == 0 || tmpState.cost < state.cost) state = tmpState;
                     else
                     {
-                        int index = trace.IndexOf(connection.Key);
-                        if (index >= 0) trace.RemoveRange(index, trace.Count - index);
+                        int index = tmpState.trace.IndexOf(connection.Key);
+                        if (index >= 0) tmpState.trace.RemoveRange(index, tmpState.trace.Count - index);
                     }
                 }
-            }
+            //}
 
-            return trace;
+            return state;
         }
     }
 
@@ -83,9 +110,14 @@ namespace PortalMaps
     {
         private string _name = "";
         private List<Portal> _portals = new();
-        public City(string name)
+        public City(string name, bool withPortal = false)
         {
             Name = name;
+            if (withPortal) { var portal = new Portal($"Portal_{name}", this); }
+        }
+        public override string ToString()
+        {
+            return _name;
         }
         public string Name { get => _name; set => _name = string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("InvalidName") : value; }
         public IReadOnlyList<Portal> Portals { get => _portals; }

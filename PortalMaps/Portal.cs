@@ -5,31 +5,6 @@ using System.Text;
 
 namespace PortalMaps
 {
-    //public class World
-    //{
-    //    private PortalCollection _portals = new();
-    //    private  List<City> _citys = new();
-    //    public PortalCollection Portals { get => _portals; }
-    //    public IReadOnlyList<City> Citys { get => _citys; }
-
-    //}
-    //public class PortalCollection : Collection<Portal>
-    //{
-    //    public void CreatePortal(string name, City city)
-    //    {
-    //        var portal = new Portal(name);
-    //        city.AttachPortal(portal);
-    //        Add(portal);
-    //    }
-    //    protected override void InsertItem(int index, Portal item)
-    //    {
-    //        ArgumentNullException.ThrowIfNull(item);
-
-    //        if (Contains(item)) throw new ArgumentException("Portal alredy exist");
-
-    //        base.InsertItem(index, item);
-    //    }
-    //}
     public interface IPortal
     {
         string Name { get; }
@@ -54,8 +29,8 @@ namespace PortalMaps
                 Name = name;
                 City = city;
             }
-            public string Name { get => _name; set => _name = string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("InvalidName") : value; }
-            public City City { get => _city; set => _city = value ?? throw new ArgumentNullException(); }
+            public string Name { get => _name; private set => _name = string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("InvalidName") : value; }
+            public City City { get => _city; private set => _city = value ?? throw new ArgumentNullException(); }
             public IReadOnlyDictionary<Portal, int> Connections { get => _connections; }
 
 
